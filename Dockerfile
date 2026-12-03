@@ -10,9 +10,11 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
     cargo build --release --locked -p notes-server \
     && cp target/release/notes-server /usr/local/bin/notes-server
+RUN mkdir -p /out/data
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=builder /usr/local/bin/notes-server /usr/local/bin/notes-server
+COPY --from=builder --chown=65532:65532 /out/data /data
 WORKDIR /data
 ENV HOST=0.0.0.0 \
     PORT=8080 \

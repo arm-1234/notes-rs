@@ -12,7 +12,7 @@ make check                                             # must pass before every 
 ## Workflow
 
 - Branch from `main`, keep PRs small and single-purpose.
-- `make check` locally; CI runs the same plus `buf breaking` and `cargo deny`.
+- `make check` locally; CI runs the same plus `buf breaking`, `cargo deny`, and a Docker image smoke test (build, start, probes, a write, graceful stop).
 - Fill in the PR template checklist.
 
 ## Adding an RPC

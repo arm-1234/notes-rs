@@ -15,7 +15,7 @@
 | API contract | `buf lint` + `buf breaking` on every PR | `buf.yaml`, `.github/workflows/ci.yml` |
 | Supply chain | `cargo deny`: licenses, advisories, sources; `--locked` builds | `deny.toml` |
 | Code quality | rustfmt, clippy `-D warnings`, `unsafe` forbidden, no `unwrap/expect/panic` outside tests | `Cargo.toml` `[workspace.lints]` |
-| Packaging | Multi-stage Docker, distroless, non-root | `Dockerfile` |
+| Packaging | Multi-stage Docker, distroless, non-root; image built and smoke-tested in CI | `Dockerfile`, `.github/workflows/ci.yml` |
 
 ## Not included — decide per project
 

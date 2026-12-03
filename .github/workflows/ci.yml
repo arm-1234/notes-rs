@@ -53,3 +53,42 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check advisories licenses bans sources
+
+  docker:
+    name: docker image smoke test
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: notes-server:ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start container
+        run: docker run -d --name app -p 8080:8080 -p 9090:9090 "$IMAGE"
+      - name: Wait for liveness
+        run: |
+          for _ in $(seq 1 30); do
+            curl -sf localhost:8080/livez && exit 0
+            sleep 1
+          done
+          exit 1
+      - name: Check readiness, write path and metrics
+        run: |
+          curl -sf localhost:8080/readyz
+          curl -sf -X POST localhost:8080/v1/notes \
+            -H 'content-type: application/json' -d '{"title":"ci"}'
+          curl -sf localhost:9090/metrics | grep -q 'route="/v1/notes",status="201"'
+      - name: Stop gracefully
+        run: |
+          docker stop --time 20 app
+          test "$(docker inspect -f '{{.State.ExitCode}}' app)" = 0
+          docker logs app 2>&1 | grep -q 'server stopped cleanly'
+      - name: Container logs
+        if: always()
+        run: docker logs app || true
